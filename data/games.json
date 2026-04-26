@@ -14,6 +14,11 @@
     "platform": "Mobile",
     "rating": 4.2,
     "releaseYear": 2021
+  },
+  {
+    "name": "FIFA 25",
+    "genre": "Sports",
+    "platform": "PS5",
+    "id": 3
   }
-
 ]
