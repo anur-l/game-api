@@ -15,11 +15,25 @@ const addGame = async (game) => {
     gameData.push(newGame);
     await fs.promises.writeFile(gamePath, JSON.stringify(gameData, null, 2))
 
-
     return newGame;
 }
 
-const server = http.createServer((req, res) => {
+const updateGame = async (game) => {
+    const gamePath = path.join(__dirname, 'data', 'games.json');
+    const data = await fs.promises.readFile(gamePath, 'utf-8');
+    const gameData = JSON.parse(data);
+
+    const index = gameData.findIndex(g => g.id === Number(game.id));
+    if (index !== -1) {
+        gameData[index] = { ...gameData[index], ...game };
+        await fs.promises.writeFile(gamePath, JSON.stringify(gameData, null, 2));
+        return gameData[index];
+    }
+
+    return null;
+}
+
+const server = http.createServer(async (req, res) => {
     if (req.url === '/api/game' && req.method === 'GET') {
         res.writeHead(200, { 'Content-type': 'application/json' })
         res.end(JSON.stringify(games))
@@ -40,8 +54,8 @@ const server = http.createServer((req, res) => {
         console.log('POST route hit');
         let body = '';
 
-        req.on('data', chuck => {
-            body += chuck.toString();
+        req.on('data', chunk => {
+            body += chunk.toString();
         })
 
         req.on('end', async () => {
@@ -51,6 +65,27 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify(result))
         })
 
+    } else if (req.url === '/api/updategame' && req.method === 'PUT') {
+        let body = '';
+        req.on('data', chunk => {
+            body += chunk.toString();
+        })
+        req.on('end', async () => {
+            const updategame = JSON.parse(body);
+            if (!updategame.id) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Game ID is required' }));
+                return;
+            }
+            const result = await updateGame(updategame);
+            if (result) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify(result));
+            } else {
+                res.writeHead(404, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Game not found' }));
+            }
+        })
     }
     else {
 
@@ -62,3 +97,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
     console.log(`server is running at port: ${PORT}`);
 })
+
+
