@@ -1,0 +1,19 @@
+[
+  {
+    "id": 1,
+    "title": "Cyber Strike",
+    "genre": "Action",
+    "platform": "PC",
+    "rating": 4.5,
+    "releaseYear": 2022
+  },
+  {
+    "id": 2,
+    "title": "Sky Quest",
+    "genre": "Adventure",
+    "platform": "Mobile",
+    "rating": 4.2,
+    "releaseYear": 2021
+  }
+
+]
