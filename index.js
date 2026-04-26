@@ -1,7 +1,6 @@
 const http = require('http')
 const path = require('path');
 const fs = require('fs')
-const games = require('./data/games.json')
 
 const PORT = 3000
 
@@ -33,12 +32,20 @@ const updateGame = async (game) => {
     return null;
 }
 
+const getAllGame = async () => {
+    const gamePath = path.join(__dirname, 'data', 'games.json');
+    const data = await fs.promises.readFile(gamePath, 'utf-8');
+    return JSON.parse(data);
+}
+
 const server = http.createServer(async (req, res) => {
     if (req.url === '/api/game' && req.method === 'GET') {
+        const games = await getAllGame();
         res.writeHead(200, { 'Content-type': 'application/json' })
         res.end(JSON.stringify(games))
     }
     else if (req.url.startsWith('/api/game/') && req.method === 'GET') {
+        const games = await getAllGame();
         const gameId = req.url.split('/')[3];
         const game = games.find(g => g.id === parseInt(gameId));
         if (game) {
@@ -51,7 +58,6 @@ const server = http.createServer(async (req, res) => {
         }
 
     } else if (req.url === '/api/addgame' && req.method === 'POST') {
-        console.log('POST route hit');
         let body = '';
 
         req.on('data', chunk => {
