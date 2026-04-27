@@ -38,6 +38,22 @@ const getAllGame = async () => {
     return JSON.parse(data);
 }
 
+const deleteGame = async (gameId) => {
+    const gamePath = path.join(__dirname, 'data', 'games.json');
+    const data = await fs.promises.readFile(gamePath, 'utf-8');
+    const gameData = JSON.parse(data);
+
+    const index = gameData.findIndex(g => g.id === Number(gameId));
+    if (index !== -1) {
+        const deletedGame = gameData[index];
+        gameData.splice(index, 1);
+        await fs.promises.writeFile(gamePath, JSON.stringify(gameData, null, 2));
+        return deletedGame;
+    }
+
+    return null;
+}
+
 const server = http.createServer(async (req, res) => {
     if (req.url === '/api/game' && req.method === 'GET') {
         const games = await getAllGame();
@@ -52,12 +68,11 @@ const server = http.createServer(async (req, res) => {
             res.writeHead(200, { 'Content-Type': 'application/json' })
             res.end(JSON.stringify(game))
         } else {
-
-            res.writeHead(404, { 'content-Type': 'text/plain' })
-            res.end('Game not found')
+            res.writeHead(404, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ error: 'Game not found' }));
         }
 
-    } else if (req.url === '/api/addgame' && req.method === 'POST') {
+    } else if (req.url === '/api/add-game' && req.method === 'POST') {
         let body = '';
 
         req.on('data', chunk => {
@@ -71,22 +86,43 @@ const server = http.createServer(async (req, res) => {
             res.end(JSON.stringify(result))
         })
 
-    } else if (req.url === '/api/updategame' && req.method === 'PUT') {
+    } else if (req.url === '/api/update-game' && req.method === 'PUT') {
         let body = '';
         req.on('data', chunk => {
             body += chunk.toString();
         })
         req.on('end', async () => {
-            const updategame = JSON.parse(body);
-            if (!updategame.id) {
+            const modiftyGame = JSON.parse(body);
+            if (!modiftyGame.id) {
                 res.writeHead(400, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Game ID is required' }));
                 return;
             }
-            const result = await updateGame(updategame);
+            const result = await updateGame(modiftyGame);
             if (result) {
                 res.writeHead(200, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify(result));
+            } else {
+                res.writeHead(404, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Game not found' }));
+            }
+        })
+    } else if (req.url === '/api/delete-game' && req.method === 'DELETE') {
+        let body = '';
+        req.on('data', chunk => {
+            body += chunk.toString();
+        })
+        req.on('end', async () => {
+            const deleteData = JSON.parse(body);
+            if (!deleteData.id) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Game ID is required' }));
+                return;
+            }
+            const result = await deleteGame(deleteData.id);
+            if (result) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify(result))
             } else {
                 res.writeHead(404, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Game not found' }));
