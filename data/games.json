@@ -5,20 +5,25 @@
     "genre": "Action",
     "platform": "PC",
     "rating": 4.5,
-    "releaseYear": 2022
+    "releaseYear": 2022,
+    "developer": "Nova Studios"
   },
   {
     "id": 2,
     "title": "Sky Quest",
     "genre": "Adventure",
-    "platform": "Mobile",
-    "rating": 4.2,
-    "releaseYear": 2021
+    "platform": "PlayStation",
+    "rating": 3.9,
+    "releaseYear": 2021,
+    "developer": "Pixel Works"
   },
   {
-    "name": "FIFA 25",
-    "genre": "Sports",
-    "platform": "PS5",
-    "id": 3
+    "id": 3,
+    "title": "Battle Arena",
+    "genre": "Fighting",
+    "platform": "Xbox",
+    "rating": 4.1,
+    "releaseYear": 2023,
+    "developer": "Iron Gate"
   }
 ]
